@@ -1,15 +1,23 @@
 .PHONY: build run clean settings.json
 
+ENGINE ?= $(shell command -v podman >/dev/null 2>&1 && echo podman || echo docker)
+ifeq ($(ENGINE),podman)
+IMAGE := localhost/cclaude:latest
+else
+IMAGE := cclaude:latest
+endif
+
 build:
-	podman build --no-cache -tcclaude .
+	$(ENGINE) build --no-cache -t $(IMAGE) .
 
 run:
-	podman run --rm -it localhost/cclaude
+	$(ENGINE) run --rm -it $(IMAGE)
 
 ./out/claude:
-	podman create --name tmp-build-cclaude --replace localhost/cclaude:latest
-	podman cp tmp-build-cclaude:/home/claude ./out/claude
-	podman rm tmp-build-cclaude
+	$(ENGINE) rm -f tmp-build-cclaude >/dev/null 2>&1 || true
+	$(ENGINE) create --name tmp-build-cclaude $(IMAGE)
+	$(ENGINE) cp tmp-build-cclaude:/home/claude ./out/claude
+	$(ENGINE) rm tmp-build-cclaude
 
 clean:
 	rm -rf ./out/claude

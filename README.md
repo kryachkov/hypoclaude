@@ -1,7 +1,17 @@
 # cclaude
 
-Run Claude Code in a podman container with a host directory mounted as its
+Run Claude Code in a container with a host directory mounted as its
 workspace.
+
+## Container engine
+
+Both `make` and `cclaude` use podman if it is installed, otherwise docker.
+To force an engine for `make`, pass `ENGINE`, e.g. `make rebuild ENGINE=docker`.
+
+With docker on Linux the container runs as your host user, so files in
+`$CCLAUDE_ROOT/home` and the workspace keep your ownership. If your host
+user id is not 1000, that user has no name inside the container and
+`sudo dnf` does not work.
 
 ## Layout
 
@@ -59,7 +69,7 @@ directory.
 ## Env files
 
 Optionally put env files into `$CCLAUDE_ROOT/env`. They are passed to the
-container via `podman run --env-file`:
+container via `run --env-file`:
 
 - `$CCLAUDE_ROOT/env/_common.env` — loaded for every project
 - `$CCLAUDE_ROOT/env/<project_name>.env` — loaded for one project, where
