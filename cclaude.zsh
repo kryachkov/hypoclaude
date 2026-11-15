@@ -39,8 +39,9 @@ cclaude() {
   case "${engine}:${OSTYPE}" in
     podman:darwin*)
       mount_args=(
-        -v"${resolved_path}:/workspaces/${basename}:idmap=uids=${host_uid}-1000-1;gids=${host_gid}-1000-1"
-        -v"${home_dir}:/home/claude:idmap=uids=${host_uid}-1000-1;gids=${host_gid}-1000-1"
+        -v"${resolved_path}:/workspaces/${basename}"
+        -v"${home_dir}:/home/claude"
+        --userns=keep-id:uid=1000,gid=1000
       )
       ;;
     podman:linux*)
